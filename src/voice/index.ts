@@ -3,6 +3,8 @@ import type { Snowflake } from "../common.ts";
 /** Which client surface holds this voice session. */
 export type VoiceClient = "desktop" | "mobile" | "web" | "minecraft";
 
+export type VoiceJoinError = "channelFull";
+
 export interface VoiceState {
   userId: Snowflake;
   spaceId?: Snowflake | null;
@@ -10,6 +12,8 @@ export interface VoiceState {
 
   selfMute: boolean;
   selfDeaf: boolean;
+  selfVideo?: boolean;
+  selfStream?: boolean;
 
   spaceMute: boolean;
   spaceDeaf: boolean;
@@ -19,6 +23,7 @@ export interface VoiceState {
   joinedAt: number;
 
   client?: VoiceClient;
+  joinError?: VoiceJoinError;
 }
 
 export const VoiceOpcodes = {
@@ -32,6 +37,7 @@ export const VoiceOpcodes = {
   VoiceCloseProducer: 7,
   VoiceLeave: 8,
   VoiceAuthenticate: 9,
+  VoiceCloseConsumer: 10,
 } as const;
 
 export type VoiceOpcode = (typeof VoiceOpcodes)[keyof typeof VoiceOpcodes];

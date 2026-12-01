@@ -2,12 +2,10 @@ import type { APIUserSettings } from "./api";
 import type {
   ClientPreferences,
   DmPrivacy,
+  OnboardingStep,
   ProfileVisibility,
 } from "./userPreferences";
-import {
-  DEFAULT_CLIENT_PREFERENCES,
-  mergeClientPreferences,
-} from "./userPreferences";
+import { mergeClientPreferences } from "./userPreferences";
 
 export interface UserSettingsDbRow {
   currentTheme?: string | null;
@@ -25,10 +23,17 @@ export interface UserSettingsDbRow {
   shareActivity?: boolean;
   shareRecentActivity?: boolean;
   lastSeenChangelogId?: string | bigint | null;
+  onboardingStep?: OnboardingStep | null;
   whoCanDm?: DmPrivacy | null;
   profileVisibility?: ProfileVisibility | null;
-  extendedSettings?: Partial<ClientPreferences> | Record<string, unknown> | null;
-  clientPreferences?: Partial<ClientPreferences> | Record<string, unknown> | null;
+  extendedSettings?:
+    | Partial<ClientPreferences>
+    | Record<string, unknown>
+    | null;
+  clientPreferences?:
+    | Partial<ClientPreferences>
+    | Record<string, unknown>
+    | null;
   updatedAt: Date;
 }
 
@@ -78,7 +83,9 @@ export const SYNCED_COLUMN_KEYS = [
   ...PRIVACY_SETTING_KEYS,
 ] as const;
 
-export type SyncedSettingsPatch = Partial<Omit<APIUserSettings, "updatedAt">> & {
+export type SyncedSettingsPatch = Partial<
+  Omit<APIUserSettings, "updatedAt">
+> & {
   extendedSettings?: Partial<ClientPreferences> | null;
   clientPreferences?: Partial<ClientPreferences> | null;
 };
@@ -127,13 +134,21 @@ function readPrivacyValue<K extends "whoCanDm" | "profileVisibility">(
   fallback: APIUserSettings[K],
 ): APIUserSettings[K] {
   const columnValue = row[key];
-  if (columnValue === "everyone" || columnValue === "friends" || columnValue === "nobody") {
+  if (
+    columnValue === "everyone" ||
+    columnValue === "friends" ||
+    columnValue === "nobody"
+  ) {
     return columnValue as APIUserSettings[K];
   }
 
   const stored = readStoredPreferences(row);
   const jsonValue = (stored as Record<string, unknown> | null)?.[key];
-  if (jsonValue === "everyone" || jsonValue === "friends" || jsonValue === "nobody") {
+  if (
+    jsonValue === "everyone" ||
+    jsonValue === "friends" ||
+    jsonValue === "nobody"
+  ) {
     return jsonValue;
   }
 
@@ -161,6 +176,7 @@ export function normalizeUserSettings(row: UserSettingsDbRow): APIUserSettings {
     lastSeenChangelogId: row.lastSeenChangelogId
       ? String(row.lastSeenChangelogId)
       : null,
+    onboardingStep: row.onboardingStep ?? null,
     whoCanDm: readPrivacyValue(row, "whoCanDm", "everyone"),
     profileVisibility: readPrivacyValue(row, "profileVisibility", "everyone"),
     ...preferences,
@@ -171,7 +187,8 @@ export function normalizeUserSettings(row: UserSettingsDbRow): APIUserSettings {
 function stripPrivacyFromPreferences(
   preferences: ClientPreferences,
 ): ClientPreferences {
-  const next = { ...preferences } as ClientPreferences & Record<string, unknown>;
+  const next = { ...preferences } as ClientPreferences &
+    Record<string, unknown>;
   delete next.whoCanDm;
   delete next.profileVisibility;
   delete next.shareRpcPresence;
@@ -221,7 +238,11 @@ export function denormalizeSettingsPatch(
   }
 
   const hasPreferencePatch = Object.keys(preferencePatch).length > 0;
-  if (hasPreferencePatch || existing.extendedSettings || existing.clientPreferences) {
+  if (
+    hasPreferencePatch ||
+    existing.extendedSettings ||
+    existing.clientPreferences
+  ) {
     const merged = stripPrivacyFromPreferences(
       mergeClientPreferences({
         ...readStoredPreferences(existing),

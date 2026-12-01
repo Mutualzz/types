@@ -24,6 +24,7 @@ import type { PresencePayload } from "../presence";
 import type {
   ClientPreferences,
   DmPrivacy,
+  OnboardingStep,
   ProfileVisibility,
 } from "../userPreferences";
 
@@ -88,6 +89,7 @@ export type APIUserSettings = {
   shareRecentActivity: boolean;
 
   lastSeenChangelogId?: Snowflake | null;
+  onboardingStep?: OnboardingStep | null;
 
   whoCanDm: DmPrivacy;
   profileVisibility: ProfileVisibility;
@@ -239,9 +241,54 @@ export type APIUser = Omit<
   viewerCanDm?: boolean;
 };
 
+export interface APIPartnerApplication {
+  id: Snowflake;
+  spaceId: Snowflake;
+  userId: Snowflake;
+  pitch: string;
+  status: AppealStatus;
+  staffResponse?: string | null;
+  reviewedAt?: Date | null;
+  createdAt: Date;
+}
+
+export interface APIStaffApplication extends APIPartnerApplication {
+  space: Pick<
+    APISpace,
+    | "id"
+    | "name"
+    | "icon"
+    | "description"
+    | "flags"
+    | "memberCount"
+    | "vanityCode"
+  >;
+  user: Pick<APIUser, "id" | "username" | "globalName" | "avatar">;
+  reviewedBy?: Pick<
+    APIUser,
+    "id" | "username" | "globalName" | "avatar"
+  > | null;
+}
+
+export type APIStaffSpace = Pick<
+  APISpace,
+  | "id"
+  | "name"
+  | "icon"
+  | "description"
+  | "ownerId"
+  | "flags"
+  | "vanityCode"
+  | "memberCount"
+  | "createdAt"
+> & {
+  owner?: Pick<APIUser, "id" | "username" | "globalName" | "avatar"> | null;
+};
+
 export interface APIStaffAction {
   id: Snowflake;
   action: StaffActionType;
+  spaceId?: Snowflake | null;
   reason?: string | null;
   createdAt: Date;
   actor: {
@@ -510,6 +557,7 @@ export interface APISpace {
   themeId?: string | null;
   theme?: APITheme | null;
   vanityCode?: string | null;
+  vanityChannelId?: Snowflake | null;
   members?: APISpaceMember[] | null;
   channels?: APIChannel[] | null;
   roles?: APIRole[] | null;
@@ -747,6 +795,7 @@ export interface APISpaceMember {
   banner?: string | null;
   bio?: string | null;
   pronouns?: string | null;
+  displayNameStyle?: APIDisplayNameStyle | null;
 
   roles?: APIMemberRole[];
 
@@ -1263,6 +1312,44 @@ export interface APIUserProfileVersion {
   id: string;
   savedAt: Date | string;
   profile: APIUserProfileSnapshot;
+}
+
+export interface APISpaceMemberProfile {
+  spaceId: Snowflake;
+  userId: Snowflake;
+  backgroundColor?: string | null;
+  backgroundImage?: string | null;
+  backgroundImageFit?: ProfileBackgroundImageFit | null;
+  pageFontFamily?: string | null;
+  theme?: APIProfileTheme | null;
+  displayNameStyle?: APIDisplayNameStyle | null;
+  badgeSettings?: APIBadgeSettings | null;
+  profileMusic?: APIProfileMusic | null;
+  blocks?: APIProfileBlock[] | null;
+  updatedAt: Date;
+}
+
+export type APISpaceMemberProfileSnapshot = Omit<
+  APISpaceMemberProfile,
+  "spaceId" | "userId" | "updatedAt"
+> &
+  Pick<APISpaceMember, "nickname" | "avatar" | "banner" | "bio" | "pronouns">;
+
+export interface APISpaceMemberProfileVersion {
+  id: string;
+  savedAt: Date | string;
+  profile: APISpaceMemberProfileSnapshot;
+}
+
+export interface APISpaceMemberProfileSaveResult {
+  profile: APISpaceMemberProfile;
+  member: APISpaceMember | null;
+}
+
+export interface APISpaceMemberProfileUpdateEvent {
+  spaceId: Snowflake;
+  userId: Snowflake;
+  updatedAt: Date | string;
 }
 
 export interface APIMinecraftLink {

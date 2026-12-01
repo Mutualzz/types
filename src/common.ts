@@ -109,7 +109,10 @@ export type StaffActionType =
   | "changelog.delete"
   | "space.delete"
   | "space.lockdown"
-  | "space.lockdown_lift";
+  | "space.lockdown_lift"
+  | "space.vanity_update"
+  | "space.application_reject"
+  | `space.flag.${string}.${"grant" | "revoke"}`;
 
 export type AppealStatus = "pending" | "accepted" | "rejected";
 

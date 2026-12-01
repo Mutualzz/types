@@ -70,6 +70,28 @@ export const GatewayOpcodes = {
   DiscordImportExecute: 40,
   RequestSpaceMembers: 41,
   SpaceMemberProfileUpdate: 42,
+  BridgeSetupCode: 43,
+  BridgeSetupRedeem: 44,
+  BridgeServerRemove: 45,
+  BridgeServerSettings: 46,
+  StaffSpaceList: 47,
+  StaffSpaceFlagSet: 48,
+  StaffSpaceGet: 49,
+  StaffSpaceActionList: 50,
+  StaffSpaceLockdownSet: 51,
+  StaffSpaceDelete: 52,
+  StaffQueueCounts: 53,
+  StaffSpaceVanitySet: 54,
+  StaffSpaceNoteList: 55,
+  StaffSpaceNoteAdd: 56,
+  StaffReportList: 57,
+  StaffActionList: 58,
+  StaffActorList: 59,
+  SpaceVanityGet: 60,
+  PartnerApplicationSubmit: 61,
+  StaffApplicationList: 62,
+  StaffApplicationReview: 63,
+  OnboardingUpdate: 68,
 } as const;
 
 export const GatewayDispatchEvents = {
@@ -91,6 +113,7 @@ export const GatewayDispatchEvents = {
   SpaceMemberAdd: "SPACE_MEMBER_ADD",
   SpaceMemberRemove: "SPACE_MEMBER_REMOVE",
   SpaceMemberUpdate: "SPACE_MEMBER_UPDATE",
+  SpaceMemberProfileUpdate: "SPACE_MEMBER_PROFILE_UPDATE",
   SpaceMemberListUpdate: "SPACE_MEMBER_LIST_UPDATE",
 
   // Member Roles
@@ -171,6 +194,10 @@ export const GatewayDispatchEvents = {
   BridgeInventoryEditUpdate: "BRIDGE_INVENTORY_EDIT_UPDATE",
   BridgeInventoryEditAck: "BRIDGE_INVENTORY_EDIT_ACK",
   BridgeInventoryEdits: "BRIDGE_INVENTORY_EDITS",
+  BridgeSetupAck: "BRIDGE_SETUP_ACK",
+  BridgeServersUpdate: "BRIDGE_SERVERS_UPDATE",
+  BridgeServerRemoveAck: "BRIDGE_SERVER_REMOVE_ACK",
+  BridgeServerSettingsAck: "BRIDGE_SERVER_SETTINGS_ACK",
 
   // Space Bans
   SpaceBanAdd: "SPACE_BAN_ADD",
@@ -235,11 +262,15 @@ export const GatewayDispatchEvents = {
   MentionsCleared: "MENTIONS_CLEARED",
   MentionAck: "MENTION_ACK",
 
+  StaffAck: "STAFF_ACK",
+  SpaceVanityAck: "SPACE_VANITY_ACK",
+
   // Discord import
   DiscordImportProgress: "DISCORD_IMPORT_PROGRESS",
   DiscordImportAck: "DISCORD_IMPORT_ACK",
 
   SpaceMembersChunk: "SPACE_MEMBERS_CHUNK",
+  OnboardingAck: "ONBOARDING_ACK",
 } as const;
 
 export type DiscordImportStage =

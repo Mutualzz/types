@@ -21,6 +21,7 @@ export interface APICall {
   status: CallStatus;
   silent: boolean;
   ringing: Snowflake[];
+  ringingSince?: Record<Snowflake, number>;
   accepted: Snowflake[];
   createdAt: number;
   aloneSince: number | null;
@@ -29,3 +30,4 @@ export interface APICall {
 }
 
 export const CALL_SOLO_TIMEOUT_MS = 180_000;
+export const CALL_RING_TIMEOUT_MS = 60_000;

@@ -4,6 +4,14 @@ export type TimestampFormat = "relative" | "absolute";
 export type DmPrivacy = "everyone" | "friends" | "nobody";
 export type ProfileVisibility = "everyone" | "friends" | "nobody";
 
+export const ONBOARDING_STEPS = [
+  "verify",
+  "profile",
+  "look",
+  "spaces",
+  "privacy",
+] as const;
+
 export const UI_DENSITY_OPTIONS: UiDensity[] = [
   "compact",
   "default",
@@ -47,6 +55,8 @@ export const BADGE_COLOR_PRESETS = [
   "#fab005",
   "#fd7e14",
 ] as const;
+
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 export interface ClientPreferences {
   convertEmoticons: boolean;

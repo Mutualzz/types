@@ -50,7 +50,11 @@ export type NotificationType =
   | "friend_accepted"
   | "reminder"
   | "scheduled_sent"
-  | "scheduled_failed";
+  | "scheduled_failed"
+  | "space_flag_granted"
+  | "space_flag_revoked"
+  | "space_vanity_changed"
+  | "space_partner_rejected";
 
 export interface APINotification {
   id: string;
