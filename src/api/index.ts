@@ -110,6 +110,11 @@ export interface APIChangelog {
   updatedAt: Date;
 }
 
+export interface APIClientVersions {
+  desktop: { minimum: string | null };
+  mobile: { minimum: string | null };
+}
+
 export interface APIPublicApplication {
   id: Snowflake;
   name: string;
