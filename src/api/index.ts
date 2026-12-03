@@ -104,6 +104,7 @@ export interface APIChangelog {
   imageUrl?: string | null;
   authorId: Snowflake;
   desktopVersion?: string | null;
+  desktopRustVersion?: string | null;
   mobileVersion?: string | null;
   publishedAt: Date;
   createdAt: Date;
@@ -112,6 +113,7 @@ export interface APIChangelog {
 
 export interface APIClientVersions {
   desktop: { minimum: string | null };
+  desktopRust: { minimum: string | null };
   mobile: { minimum: string | null };
 }
 
