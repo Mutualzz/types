@@ -206,6 +206,10 @@ export const CDNRoutes = {
     return `/profiles/${userId}/fonts/${hash}.${format}` as const;
   },
 
+  font(fontId: Snowflake) {
+    return `/fonts/${fontId}` as const;
+  },
+
   themeBackground(
     themeId: Snowflake,
     hash: string,

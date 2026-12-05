@@ -111,6 +111,12 @@ export interface APIChangelog {
   updatedAt: Date;
 }
 
+export type ChangelogPlatform = "desktop" | "desktopRust" | "mobile";
+
+export interface APIUnseenChangelog extends APIChangelog {
+  missedCount: number;
+}
+
 export interface APIClientVersions {
   desktop: { minimum: string | null };
   desktopRust: { minimum: string | null };
@@ -402,12 +408,23 @@ export interface APIReportSpaceContent {
   };
 }
 
+export interface APIReportThemeContent {
+  theme: APITheme;
+}
+
+export interface APIReportFontContent {
+  font: APIFont;
+  owner: APIReportContentUser | null;
+}
+
 export type APIReportContent =
   | { type: "message"; data: APIReportMessageContent }
   | { type: "post"; data: APIReportPostContent }
   | { type: "comment"; data: APIReportCommentContent }
   | { type: "user"; data: APIReportUserContent }
   | { type: "space"; data: APIReportSpaceContent }
+  | { type: "theme"; data: APIReportThemeContent }
+  | { type: "font"; data: APIReportFontContent }
   | { type: "unavailable"; message: string };
 
 export type APIReportDetail = APIReport & {
@@ -810,6 +827,39 @@ export interface APISpaceMember {
   updatedAt: Date;
 }
 
+export type FontLicenseKind =
+  | "unknown"
+  | "ofl"
+  | "apache"
+  | "ufl"
+  | "cc0"
+  | "owned";
+export type FontVisibility = "private" | "public";
+export type FontStatus = "active" | "removed";
+
+export interface APIFont {
+  id: Snowflake;
+  ownerId: Snowflake;
+  hash: string;
+  ext: "woff2" | "woff" | "ttf" | "otf";
+  displayName: string;
+  familyName: string | null;
+  restricted: boolean;
+  licenseKind: FontLicenseKind;
+  licenseDeclared: boolean;
+  licenseUrl: string | null;
+  licenseText: string | null;
+  visibility: FontVisibility;
+  status: FontStatus;
+  useCount: number;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ThemeVisibility = "private" | "public";
+export type ThemeStatus = "active" | "removed";
+
 export interface APITheme {
   id: Snowflake;
   name: string;
@@ -856,6 +906,12 @@ export interface APITheme {
   authorId?: Snowflake | null;
   author?: APIUser | null;
   spaceId?: Snowflake | null;
+
+  visibility?: ThemeVisibility;
+  status?: ThemeStatus;
+  useCount?: number;
+  publishedAt?: Date | null;
+  remixedFromId?: Snowflake | null;
 }
 
 export type ProfileBlockType =
@@ -1125,6 +1181,8 @@ export interface MobileProfileBlockBase {
   order: number;
   cornerRadius?: number;
   backgroundColor?: string | null;
+  visibility?: ProfileVisibility;
+  appearance?: ProfileBlockAppearance | null;
 }
 
 export interface MobileProfileHeaderBlock extends MobileProfileBlockBase {
@@ -1206,6 +1264,29 @@ export interface MobileProfileStickerBlock extends MobileProfileBlockBase {
   expressionId: string;
 }
 
+export interface MobileProfileCountdownBlock extends MobileProfileBlockBase {
+  type: "countdown";
+  targetAt: string;
+  title?: string | null;
+}
+
+export interface MobileProfileGalleryBlock extends MobileProfileBlockBase {
+  type: "gallery";
+  images: ProfileGalleryImage[];
+  layout?: ProfileGalleryLayout;
+}
+
+export interface MobileProfileNowPlayingBlock extends MobileProfileBlockBase {
+  type: "nowPlaying";
+  hideWhenIdle?: boolean;
+}
+
+export interface MobileProfileEmbedBlock extends MobileProfileBlockBase {
+  type: "embed";
+  kind: ProfileEmbedKind;
+  url?: string | null;
+}
+
 export type APIMobileProfileBlock =
   | MobileProfileHeaderBlock
   | MobileProfileTextBlock
@@ -1219,7 +1300,11 @@ export type APIMobileProfileBlock =
   | MobileProfileDividerBlock
   | MobileProfileQuoteBlock
   | MobileProfileDrawBlock
-  | MobileProfileStickerBlock;
+  | MobileProfileStickerBlock
+  | MobileProfileCountdownBlock
+  | MobileProfileGalleryBlock
+  | MobileProfileNowPlayingBlock
+  | MobileProfileEmbedBlock;
 
 export interface APIProfileMusicTrackRef {
   source: "itunes";
@@ -1333,6 +1418,7 @@ export interface APISpaceMemberProfile {
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks?: APIProfileBlock[] | null;
+  mobileBlocks?: APIMobileProfileBlock[] | null;
   updatedAt: Date;
 }
 

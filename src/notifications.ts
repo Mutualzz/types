@@ -54,7 +54,8 @@ export type NotificationType =
   | "space_flag_granted"
   | "space_flag_revoked"
   | "space_vanity_changed"
-  | "space_partner_rejected";
+  | "space_partner_rejected"
+  | "theme_font_removed";
 
 export interface APINotification {
   id: string;

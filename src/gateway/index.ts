@@ -103,6 +103,7 @@ export const GatewayDispatchEvents = {
   UserSettingsUpdate: "USER_SETTINGS_UPDATE",
   UserProfileUpdate: "USER_PROFILE_UPDATE",
   UserForceLogout: "USER_FORCE_LOGOUT",
+  ThemeUpdate: "THEME_UPDATE",
 
   // Spaces
   SpaceCreate: "SPACE_CREATE",
@@ -334,6 +335,7 @@ export interface GatewayReadyPayload {
   sessionId: string;
   user: APIPrivateUser;
   themes: APITheme[];
+  savedThemes: APITheme[];
   spaces: APISpace[];
   settings: APIUserSettings;
   channels: APIChannel[];

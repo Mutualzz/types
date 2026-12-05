@@ -75,7 +75,9 @@ export type ReportTargetType =
   | "post"
   | "comment"
   | "user"
-  | "space";
+  | "space"
+  | "theme"
+  | "font";
 
 export type ReportReason =
   | "spam"
@@ -85,6 +87,7 @@ export type ReportReason =
   | "self_harm"
   | "impersonation"
   | "misinformation"
+  | "copyright"
   | "other";
 
 export type ReportStatus = "pending" | "reviewed" | "dismissed" | "actioned";
