@@ -68,6 +68,7 @@ export interface ClientPreferences {
   gifAutoplay: boolean;
   revealAllSpoilers: boolean;
   showTypingIndicators: boolean;
+  showCustomTypingEmojis: boolean;
   sendTypingIndicators: boolean;
   replyWithMention: boolean;
   quickReactionEmojis: string[];
@@ -91,6 +92,7 @@ export const DEFAULT_CLIENT_PREFERENCES: ClientPreferences = {
   gifAutoplay: true,
   revealAllSpoilers: false,
   showTypingIndicators: true,
+  showCustomTypingEmojis: true,
   sendTypingIndicators: true,
   replyWithMention: true,
   quickReactionEmojis: [],

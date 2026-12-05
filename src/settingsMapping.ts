@@ -47,6 +47,7 @@ export const CLIENT_PREFERENCE_KEYS = [
   "gifAutoplay",
   "revealAllSpoilers",
   "showTypingIndicators",
+  "showCustomTypingEmojis",
   "sendTypingIndicators",
   "replyWithMention",
   "quickReactionEmojis",

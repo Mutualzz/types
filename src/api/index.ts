@@ -160,6 +160,8 @@ export interface APIPrivateUser {
   presence?: PresencePayload;
   discordId?: string | null;
   displayNameStyle?: APIDisplayNameStyle | null;
+  typingEmojis?: APITypingEmojis | null;
+  typingEmojiAnimation?: TypingEmojiAnimation | null;
   badgeSettings?: APIBadgeSettings | null;
 }
 
@@ -820,6 +822,8 @@ export interface APISpaceMember {
   bio?: string | null;
   pronouns?: string | null;
   displayNameStyle?: APIDisplayNameStyle | null;
+  typingEmojis?: APITypingEmojis | null;
+  typingEmojiAnimation?: TypingEmojiAnimation | null;
 
   roles?: APIMemberRole[];
 
@@ -1345,6 +1349,30 @@ export const DISPLAY_NAME_EFFECTS = [
 
 export type DisplayNameEffect = (typeof DISPLAY_NAME_EFFECTS)[number];
 
+export type APITypingEmoji =
+  | { type: "unicode"; value: string }
+  | {
+      type: "expression";
+      id: Snowflake;
+      name: string;
+      animated: boolean;
+      assetHash: string;
+      spaceId: Snowflake | null;
+    };
+
+export type APITypingEmojis = [APITypingEmoji, APITypingEmoji, APITypingEmoji];
+
+export const TYPING_EMOJI_ANIMATIONS = [
+  "bounce",
+  "shimmer",
+  "wave",
+  "pulse",
+  "spin",
+  "jelly",
+] as const;
+
+export type TypingEmojiAnimation = (typeof TYPING_EMOJI_ANIMATIONS)[number];
+
 export interface APIDisplayNameStyle {
   color?: string | null;
   font?: string | null;
@@ -1388,6 +1416,8 @@ export interface APIUserProfile {
   pageFontFamily?: string | null;
   theme?: APIProfileTheme | null;
   displayNameStyle?: APIDisplayNameStyle | null;
+  typingEmojis?: APITypingEmojis | null;
+  typingEmojiAnimation?: TypingEmojiAnimation | null;
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks: APIProfileBlock[];
@@ -1415,6 +1445,8 @@ export interface APISpaceMemberProfile {
   pageFontFamily?: string | null;
   theme?: APIProfileTheme | null;
   displayNameStyle?: APIDisplayNameStyle | null;
+  typingEmojis?: APITypingEmojis | null;
+  typingEmojiAnimation?: TypingEmojiAnimation | null;
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks?: APIProfileBlock[] | null;

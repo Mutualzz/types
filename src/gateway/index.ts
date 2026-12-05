@@ -92,6 +92,7 @@ export const GatewayOpcodes = {
   StaffApplicationList: 62,
   StaffApplicationReview: 63,
   OnboardingUpdate: 68,
+  TypingStart: 69,
 } as const;
 
 export const GatewayDispatchEvents = {
