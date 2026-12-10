@@ -210,6 +210,12 @@ export const CDNRoutes = {
     return `/fonts/${fontId}` as const;
   },
 
+  cosmeticAsset(assetId: Snowflake, animated = true) {
+    return animated
+      ? (`/cosmetics/${assetId}` as const)
+      : (`/cosmetics/${assetId}?static=true` as const);
+  },
+
   themeBackground(
     themeId: Snowflake,
     hash: string,

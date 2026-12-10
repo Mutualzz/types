@@ -105,6 +105,8 @@ export const GatewayDispatchEvents = {
   UserProfileUpdate: "USER_PROFILE_UPDATE",
   UserForceLogout: "USER_FORCE_LOGOUT",
   ThemeUpdate: "THEME_UPDATE",
+  CosmeticUpdate: "COSMETIC_UPDATE",
+  CosmeticDelete: "COSMETIC_DELETE",
 
   // Spaces
   SpaceCreate: "SPACE_CREATE",

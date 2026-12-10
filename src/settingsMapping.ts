@@ -56,6 +56,7 @@ export const CLIENT_PREFERENCE_KEYS = [
   "showStickerPicker",
   "showMarkdownToolbar",
   "reducedMotion",
+  "cosmeticAnimation",
   "highContrast",
   "defaultMemberListVisible",
   "showRoleColorsInMessages",

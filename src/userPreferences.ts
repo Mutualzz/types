@@ -3,6 +3,7 @@ export type MessageDisplay = "default" | "compact";
 export type TimestampFormat = "relative" | "absolute";
 export type DmPrivacy = "everyone" | "friends" | "nobody";
 export type ProfileVisibility = "everyone" | "friends" | "nobody";
+export type CosmeticAnimationMode = "always" | "hover" | "never";
 
 export const ONBOARDING_STEPS = [
   "verify",
@@ -35,6 +36,12 @@ export const PROFILE_VISIBILITY_OPTIONS: ProfileVisibility[] = [
   "everyone",
   "friends",
   "nobody",
+];
+
+export const COSMETIC_ANIMATION_MODE_OPTIONS: CosmeticAnimationMode[] = [
+  "always",
+  "hover",
+  "never",
 ];
 
 export const CHAT_FONT_SCALE_MIN = 0.75;
@@ -77,6 +84,7 @@ export interface ClientPreferences {
   showStickerPicker: boolean;
   showMarkdownToolbar: boolean;
   reducedMotion: boolean;
+  cosmeticAnimation: CosmeticAnimationMode;
   highContrast: boolean;
   defaultMemberListVisible: boolean;
   showRoleColorsInMessages: boolean;
@@ -101,6 +109,7 @@ export const DEFAULT_CLIENT_PREFERENCES: ClientPreferences = {
   showStickerPicker: true,
   showMarkdownToolbar: true,
   reducedMotion: false,
+  cosmeticAnimation: "always",
   highContrast: false,
   defaultMemberListVisible: true,
   showRoleColorsInMessages: false,
@@ -128,11 +137,16 @@ export function mergeClientPreferences(
   const quickReactionEmojis = Array.isArray(source.quickReactionEmojis)
     ? source.quickReactionEmojis
     : DEFAULT_CLIENT_PREFERENCES.quickReactionEmojis;
+  const cosmeticAnimation = COSMETIC_ANIMATION_MODE_OPTIONS.find(
+    (mode) => mode === source.cosmeticAnimation,
+  );
 
   return {
     ...DEFAULT_CLIENT_PREFERENCES,
     ...source,
     timestampFormat,
+    cosmeticAnimation:
+      cosmeticAnimation ?? DEFAULT_CLIENT_PREFERENCES.cosmeticAnimation,
     quickReactionEmojis: quickReactionEmojis.filter(
       (key): key is string => typeof key === "string" && key.length > 0,
     ),

@@ -77,7 +77,8 @@ export type ReportTargetType =
   | "user"
   | "space"
   | "theme"
-  | "font";
+  | "font"
+  | "cosmetic";
 
 export type ReportReason =
   | "spam"

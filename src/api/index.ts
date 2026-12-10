@@ -163,6 +163,7 @@ export interface APIPrivateUser {
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
   badgeSettings?: APIBadgeSettings | null;
+  equippedCosmetics?: APIEquippedCosmetics | null;
 }
 
 export interface APIReadState {
@@ -419,6 +420,11 @@ export interface APIReportFontContent {
   owner: APIReportContentUser | null;
 }
 
+export interface APIReportCosmeticContent {
+  cosmetic: APICosmetic;
+  author: APIReportContentUser | null;
+}
+
 export type APIReportContent =
   | { type: "message"; data: APIReportMessageContent }
   | { type: "post"; data: APIReportPostContent }
@@ -427,6 +433,7 @@ export type APIReportContent =
   | { type: "space"; data: APIReportSpaceContent }
   | { type: "theme"; data: APIReportThemeContent }
   | { type: "font"; data: APIReportFontContent }
+  | { type: "cosmetic"; data: APIReportCosmeticContent }
   | { type: "unavailable"; message: string };
 
 export type APIReportDetail = APIReport & {
@@ -824,6 +831,7 @@ export interface APISpaceMember {
   displayNameStyle?: APIDisplayNameStyle | null;
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
+  equippedCosmetics?: APIEquippedCosmetics | null;
 
   roles?: APIMemberRole[];
 
@@ -1372,6 +1380,180 @@ export const TYPING_EMOJI_ANIMATIONS = [
 ] as const;
 
 export type TypingEmojiAnimation = (typeof TYPING_EMOJI_ANIMATIONS)[number];
+
+export const COSMETIC_KINDS = [
+  "decoration",
+  "nameplate",
+  "profileEffect",
+  "profileFrame",
+] as const;
+
+export type CosmeticKind = (typeof COSMETIC_KINDS)[number];
+
+export type CosmeticVisibility = "private" | "public";
+export type CosmeticStatus = "active" | "removed";
+
+export const COSMETIC_ANIMATION_TYPES = [
+  "rotate",
+  "pulse",
+  "shift",
+  "flow",
+  "twinkle",
+] as const;
+
+export type CosmeticAnimationType = (typeof COSMETIC_ANIMATION_TYPES)[number];
+
+export interface CosmeticAnimation {
+  type: CosmeticAnimationType;
+  durationMs: number;
+}
+
+export interface CosmeticImageSize {
+  width: number;
+  height: number;
+  maxHeight?: number;
+}
+
+export const COSMETIC_IMAGE_SIZES: Record<CosmeticKind, CosmeticImageSize> = {
+  decoration: { width: 320, height: 320 },
+  nameplate: { width: 640, height: 128 },
+  profileEffect: { width: 720, height: 1440, maxHeight: 1440 },
+  profileFrame: { width: 480, height: 480 },
+};
+
+export const COSMETIC_FRAME_UNIT = 120;
+export const COSMETIC_FRAME_IMAGE_SLICE = 120;
+export const COSMETIC_FRAME_IMAGE_OUTSET = 120;
+export const COSMETIC_FRAME_IMAGE_SCALE = 0.4;
+export const COSMETIC_FRAME_DEFAULT_CARD_RADIUS = 12;
+export const COSMETIC_FRAME_MAX_CARD_RADIUS = 32;
+
+export const COSMETIC_DECORATION_AVATAR_AREA = 256;
+export const MIN_DECORATION_ART_AVATAR_SIZE = 40;
+
+export const COSMETIC_IMAGE_TYPES = [
+  "image/png",
+  "image/gif",
+  "image/webp",
+] as const;
+
+export const MAX_COSMETIC_IMAGE_BYTES = 4 * 1024 * 1024;
+
+export const COSMETIC_RING_STYLES = ["smooth", "bands", "dashed"] as const;
+
+export type CosmeticRingStyle = (typeof COSMETIC_RING_STYLES)[number];
+
+export interface CosmeticRingLayer {
+  type: "ring";
+  stops: string[];
+  thickness: number;
+  style?: CosmeticRingStyle | null;
+  dashes?: number | null;
+  offset?: number | null;
+  animation?: CosmeticAnimation | null;
+}
+
+export interface CosmeticGlowLayer {
+  type: "glow";
+  color: string;
+  blur: number;
+  animation?: CosmeticAnimation | null;
+}
+
+export interface CosmeticImageLayer {
+  type: "image";
+  assetId: Snowflake;
+}
+
+export interface CosmeticFillLayer {
+  type: "fill";
+  stops: string[];
+  angle?: number | null;
+  animation?: CosmeticAnimation | null;
+}
+
+export interface CosmeticSparklesLayer {
+  type: "sparkles";
+  color: string;
+  count: number;
+  size: number;
+  seed?: number | null;
+  animation?: CosmeticAnimation | null;
+}
+
+export interface CosmeticOrbitLayer {
+  type: "orbit";
+  color: string;
+  count: number;
+  size: number;
+  offset?: number | null;
+  animation?: CosmeticAnimation | null;
+}
+
+export interface CosmeticShimmerLayer {
+  type: "shimmer";
+  color: string;
+  width: number;
+  angle?: number | null;
+  durationMs: number;
+}
+
+export type CosmeticLayer =
+  | CosmeticRingLayer
+  | CosmeticGlowLayer
+  | CosmeticImageLayer
+  | CosmeticFillLayer
+  | CosmeticSparklesLayer
+  | CosmeticOrbitLayer
+  | CosmeticShimmerLayer;
+
+export type CosmeticLayerType = CosmeticLayer["type"];
+
+export const COSMETIC_LAYER_TYPES_BY_KIND: Record<
+  CosmeticKind,
+  readonly CosmeticLayerType[]
+> = {
+  decoration: ["ring", "glow", "image", "sparkles", "orbit"],
+  nameplate: ["fill", "image", "sparkles", "shimmer"],
+  profileEffect: ["fill", "image", "sparkles", "shimmer"],
+  profileFrame: ["ring", "glow", "image", "sparkles", "orbit", "shimmer"],
+};
+
+export interface APICosmeticSpec {
+  layers: CosmeticLayer[];
+  cardRadius?: number | null;
+}
+
+export interface APICosmeticAsset {
+  id: Snowflake;
+  ownerId: Snowflake;
+  contentType: string;
+  width: number;
+  height: number;
+  animated: boolean;
+  createdAt: string;
+}
+
+export interface APICosmetic {
+  id: Snowflake;
+  authorId: Snowflake;
+  author?: APIUser | null;
+  kind: CosmeticKind;
+  name: string;
+  description: string | null;
+  spec: APICosmeticSpec;
+  visibility: CosmeticVisibility;
+  status: CosmeticStatus;
+  useCount: number;
+  publishedAt: string | null;
+  remixedFromId: Snowflake | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type APIEquippedCosmetics = Partial<
+  Record<CosmeticKind, Snowflake | null>
+>;
 
 export interface APIDisplayNameStyle {
   color?: string | null;
