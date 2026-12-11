@@ -136,6 +136,14 @@ export interface APIApplication extends APIPublicApplication {
   updatedAt: Date;
 }
 
+export interface APIUploadQuota {
+  used: number;
+  limit: number;
+  remaining: number;
+  resetsAt: string;
+  exempt: boolean;
+}
+
 export interface APIPrivateUser {
   id: Snowflake;
   username: string;
@@ -155,6 +163,7 @@ export interface APIPrivateUser {
   restrictedUntil?: Date | null;
   restrictionReason?: string | null;
   lastSeenAt?: Date | null;
+  uploadQuota?: APIUploadQuota;
   createdAt: Date;
   updatedAt: Date;
   presence?: PresencePayload;
@@ -162,6 +171,7 @@ export interface APIPrivateUser {
   displayNameStyle?: APIDisplayNameStyle | null;
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
+  typingText?: string | null;
   badgeSettings?: APIBadgeSettings | null;
   equippedCosmetics?: APIEquippedCosmetics | null;
 }
@@ -607,6 +617,9 @@ export interface APIRole {
   spaceId: Snowflake;
   space?: APISpace | null;
   color: string;
+  icon?: string | null;
+  unicodeEmoji?: string | null;
+  style?: APIRoleStyle | null;
   allow: bigint;
   deny: bigint;
   position: number;
@@ -615,6 +628,13 @@ export interface APIRole {
   mentionable: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface APIRoleStyle {
+  gradient?: string | null;
+  effect?: DisplayNameEffect | null;
+  effectColor?: string | null;
+  override?: boolean | null;
 }
 
 export interface APIMemberRole {
@@ -831,6 +851,7 @@ export interface APISpaceMember {
   displayNameStyle?: APIDisplayNameStyle | null;
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
+  typingText?: string | null;
   equippedCosmetics?: APIEquippedCosmetics | null;
 
   roles?: APIMemberRole[];
@@ -1357,6 +1378,16 @@ export const DISPLAY_NAME_EFFECTS = [
 
 export type DisplayNameEffect = (typeof DISPLAY_NAME_EFFECTS)[number];
 
+export const MARKDOWN_TEXT_ANIMATIONS = [
+  "wave",
+  "bounce",
+  "shake",
+  "jelly",
+  "pulse",
+] as const;
+
+export type MarkdownTextAnimation = (typeof MARKDOWN_TEXT_ANIMATIONS)[number];
+
 export type APITypingEmoji =
   | { type: "unicode"; value: string }
   | {
@@ -1380,6 +1411,8 @@ export const TYPING_EMOJI_ANIMATIONS = [
 ] as const;
 
 export type TypingEmojiAnimation = (typeof TYPING_EMOJI_ANIMATIONS)[number];
+
+export const MAX_TYPING_TEXT_LENGTH = 32;
 
 export const COSMETIC_KINDS = [
   "decoration",
@@ -1522,6 +1555,7 @@ export const COSMETIC_LAYER_TYPES_BY_KIND: Record<
 export interface APICosmeticSpec {
   layers: CosmeticLayer[];
   cardRadius?: number | null;
+  showOnProfilePage?: boolean | null;
 }
 
 export interface APICosmeticAsset {
@@ -1600,6 +1634,7 @@ export interface APIUserProfile {
   displayNameStyle?: APIDisplayNameStyle | null;
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
+  typingText?: string | null;
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks: APIProfileBlock[];
@@ -1629,6 +1664,7 @@ export interface APISpaceMemberProfile {
   displayNameStyle?: APIDisplayNameStyle | null;
   typingEmojis?: APITypingEmojis | null;
   typingEmojiAnimation?: TypingEmojiAnimation | null;
+  typingText?: string | null;
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks?: APIProfileBlock[] | null;

@@ -88,6 +88,7 @@ export interface ClientPreferences {
   highContrast: boolean;
   defaultMemberListVisible: boolean;
   showRoleColorsInMessages: boolean;
+  showRoleIcons: boolean;
 }
 
 export const DEFAULT_CLIENT_PREFERENCES: ClientPreferences = {
@@ -113,6 +114,7 @@ export const DEFAULT_CLIENT_PREFERENCES: ClientPreferences = {
   highContrast: false,
   defaultMemberListVisible: true,
   showRoleColorsInMessages: false,
+  showRoleIcons: true,
 };
 
 export type UserExtendedSettings = ClientPreferences & {

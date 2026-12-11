@@ -126,6 +126,23 @@ export const CDNRoutes = {
     return `/channels/${channelId}/icons/${hash}.${format}${query ? `?${query}` : ""}` as const;
   },
 
+  roleIcon(
+    roleId: Snowflake,
+    hash: string,
+    format: ChannelIconFormat,
+    size: Sizes = 128,
+    animated = false,
+  ) {
+    const params = new URLSearchParams();
+
+    if (format) params.set("format", format);
+    if (size) params.set("size", size.toString());
+    if (animated) params.set("animated", "true");
+
+    const query = params.toString();
+    return `/roles/${roleId}/icons/${hash}.${format}${query ? `?${query}` : ""}` as const;
+  },
+
   expression(
     authorId: Snowflake,
     hash: string,

@@ -60,6 +60,7 @@ export const CLIENT_PREFERENCE_KEYS = [
   "highContrast",
   "defaultMemberListVisible",
   "showRoleColorsInMessages",
+  "showRoleIcons",
 ] as const satisfies readonly (keyof ClientPreferences)[];
 
 export type ClientPreferenceKey = (typeof CLIENT_PREFERENCE_KEYS)[number];
