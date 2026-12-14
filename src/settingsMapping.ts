@@ -22,6 +22,7 @@ export interface UserSettingsDbRow {
   pushMentions?: boolean;
   shareActivity?: boolean;
   shareRecentActivity?: boolean;
+  nsfwEnabled?: boolean;
   lastSeenChangelogId?: string | bigint | null;
   onboardingStep?: OnboardingStep | null;
   whoCanDm?: DmPrivacy | null;
@@ -81,6 +82,7 @@ export const SYNCED_COLUMN_KEYS = [
   "pushDirectMessages",
   "pushMentions",
   "shareActivity",
+  "nsfwEnabled",
   "shareRecentActivity",
   "lastSeenChangelogId",
   ...PRIVACY_SETTING_KEYS,
@@ -107,6 +109,7 @@ export type DbSettingsUpdate = Partial<{
   pushDirectMessages: boolean;
   pushMentions: boolean;
   shareActivity: boolean;
+  nsfwEnabled: boolean;
   shareRecentActivity: boolean;
   lastSeenChangelogId: bigint | null;
   whoCanDm: DmPrivacy;
@@ -176,6 +179,7 @@ export function normalizeUserSettings(row: UserSettingsDbRow): APIUserSettings {
     pushMentions: row.pushMentions ?? true,
     shareActivity: row.shareActivity ?? true,
     shareRecentActivity: row.shareRecentActivity ?? true,
+    nsfwEnabled: row.nsfwEnabled ?? false,
     lastSeenChangelogId: row.lastSeenChangelogId
       ? String(row.lastSeenChangelogId)
       : null,

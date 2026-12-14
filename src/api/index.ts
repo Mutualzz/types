@@ -4,6 +4,8 @@ import {
   type ChannelType,
   type EmbedType,
   type ExpressionType,
+  type ForumLayout,
+  type ForumSortOrder,
   type InviteType,
   type MentionType,
   type MessageType,
@@ -88,6 +90,8 @@ export type APIUserSettings = {
   shareActivity: boolean;
   shareRecentActivity: boolean;
 
+  nsfwEnabled: boolean;
+
   lastSeenChangelogId?: Snowflake | null;
   onboardingStep?: OnboardingStep | null;
 
@@ -96,6 +100,21 @@ export type APIUserSettings = {
 } & ClientPreferences & {
     updatedAt: Date;
   };
+
+export type APIAgeVerificationStatus =
+  | "verified"
+  | "pending"
+  | "failed"
+  | "none";
+
+export interface APIAgeVerificationStart {
+  status: "verified" | "pending";
+  url?: string;
+}
+
+export interface APIAgeVerificationCheck {
+  status: APIAgeVerificationStatus;
+}
 
 export interface APIChangelog {
   id: Snowflake;
@@ -162,6 +181,7 @@ export interface APIPrivateUser {
   accentColor: string;
   restrictedUntil?: Date | null;
   restrictionReason?: string | null;
+  ageVerifiedAt?: Date | null;
   lastSeenAt?: Date | null;
   uploadQuota?: APIUploadQuota;
   createdAt: Date;
@@ -192,10 +212,11 @@ export interface APIReadState {
 
 export type APISpacePartial = Pick<
   APISpace,
-  "id" | "name" | "icon" | "description"
+  "id" | "name" | "icon" | "description" | "banner" | "bannerColor"
 >;
 
 export interface APIMessageEmbed {
+  nsfw?: boolean;
   title?: string | null;
   description?: string;
   url?: string;
@@ -296,6 +317,99 @@ export interface APIStaffApplication extends APIPartnerApplication {
   > | null;
 }
 
+export type SpaceDiscoveryStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "delisted"
+  | "withdrawn";
+
+export type SpaceDiscoveryRequirementKey =
+  | "spaceAge"
+  | "memberCount"
+  | "icon"
+  | "description"
+  | "category"
+  | "spaceStanding"
+  | "ownerAccountAge"
+  | "ownerVerified"
+  | "ownerStanding";
+
+export interface APISpaceDiscoveryRequirement {
+  key: SpaceDiscoveryRequirementKey;
+  met: boolean;
+  current?: number | null;
+  required?: number | null;
+}
+
+export interface APISpaceDiscoveryApplication {
+  id: Snowflake;
+  spaceId: Snowflake;
+  userId: Snowflake;
+  pitch: string;
+  status: SpaceDiscoveryStatus;
+  staffResponse?: string | null;
+  reviewedAt?: Date | null;
+  createdAt: Date;
+}
+
+export interface APISpaceDiscoveryState {
+  listed: boolean;
+  application: APISpaceDiscoveryApplication | null;
+  requirements: APISpaceDiscoveryRequirement[];
+  canApply: boolean;
+  canReapplyAt: string | null;
+}
+
+export type APIDiscoverableSpace = Pick<
+  APISpace,
+  | "id"
+  | "name"
+  | "icon"
+  | "banner"
+  | "bannerColor"
+  | "description"
+  | "traits"
+  | "gameIds"
+  | "locale"
+  | "flags"
+  | "nsfw"
+  | "memberCount"
+> & {
+  onlineCount: number;
+};
+
+export interface APIDiscoverableSpacesPage {
+  spaces: APIDiscoverableSpace[];
+  total: number;
+}
+
+export interface APIStaffSpaceDiscoveryApplication extends APISpaceDiscoveryApplication {
+  space: Pick<
+    APISpace,
+    | "id"
+    | "name"
+    | "icon"
+    | "banner"
+    | "bannerColor"
+    | "description"
+    | "traits"
+    | "gameIds"
+    | "locale"
+    | "flags"
+    | "nsfw"
+    | "memberCount"
+    | "createdAt"
+    | "ownerId"
+  >;
+  user: Pick<APIUser, "id" | "username" | "globalName" | "avatar">;
+  reviewedBy?: Pick<
+    APIUser,
+    "id" | "username" | "globalName" | "avatar"
+  > | null;
+  requirements: APISpaceDiscoveryRequirement[];
+}
+
 export type APIStaffSpace = Pick<
   APISpace,
   | "id"
@@ -304,6 +418,7 @@ export type APIStaffSpace = Pick<
   | "description"
   | "ownerId"
   | "flags"
+  | "nsfw"
   | "vanityCode"
   | "memberCount"
   | "createdAt"
@@ -391,6 +506,8 @@ export interface APIReportMessageContent {
   context: APIMessage[];
   channelType: ChannelType;
   isDirectMessage: boolean;
+  channelNsfw: boolean;
+  channelNsfwLocked: boolean;
 }
 
 export interface APIReportPostContent {
@@ -415,6 +532,7 @@ export interface APIReportSpaceContent {
     | "ownerId"
     | "memberCount"
     | "flags"
+    | "nsfw"
     | "createdAt"
   > & {
     owner?: APIReportContentUser | null;
@@ -530,6 +648,8 @@ export interface APIHashtag {
 
 export interface APIPost {
   id: Snowflake;
+  nsfw: boolean;
+  nsfwDetected?: boolean;
 
   authorId: Snowflake;
   author?: APIUser | null;
@@ -589,14 +709,32 @@ export interface APISpaceBan {
   createdAt: Date;
 }
 
+export interface APISpaceTrait {
+  text: string;
+  emoji: APITypingEmoji | null;
+}
+
+export interface APISpaceLink {
+  url: string;
+}
+
 export interface APISpace {
   id: Snowflake;
   name: string;
   ownerId: Snowflake;
+  nsfw: boolean;
   owner?: APIUser | null;
   flags: bigint;
   description?: string | null;
   icon?: string | null;
+  banner?: string | null;
+  bannerColor?: string | null;
+  inviteBackground?: string | null;
+  locale?: string | null;
+  traits?: APISpaceTrait[] | null;
+  links?: APISpaceLink[] | null;
+  showLinks?: boolean;
+  gameIds?: string[] | null;
   themeId?: string | null;
   theme?: APITheme | null;
   vanityCode?: string | null;
@@ -713,6 +851,10 @@ export interface APIChannel {
 
   nsfw: boolean;
 
+  rateLimitPerUser: number;
+
+  thread?: APIThreadMetadata | null;
+
   overwrites?: APIChannelPermissionOverwrite[] | null;
 
   flags: bigint;
@@ -721,6 +863,68 @@ export interface APIChannel {
   updatedAt: Date;
 
   icon?: string | null;
+}
+
+export interface APIThreadMetadata {
+  ownerId?: Snowflake | null;
+  starterMessageId?: Snowflake | null;
+  archived: boolean;
+  archivedAt?: Date | null;
+  autoArchiveMinutes: number;
+  locked: boolean;
+  invitable: boolean;
+  messageCount: number;
+  memberCount: number;
+  lastActivityAt: Date;
+  appliedTagIds?: Snowflake[];
+  joined?: boolean;
+}
+
+export interface APIForumTag {
+  id: Snowflake;
+  name: string;
+  emojiId: Snowflake | null;
+  emojiName: string | null;
+  moderated: boolean;
+  position: number;
+}
+
+export interface APIForum {
+  channelId: Snowflake;
+  defaultReactionEmojiId: Snowflake | null;
+  defaultReactionEmojiName: string | null;
+  defaultSortOrder: ForumSortOrder;
+  defaultLayout: ForumLayout;
+  defaultThreadRateLimitPerUser: number;
+  tags: APIForumTag[];
+}
+
+export interface APIThreadList {
+  threads: APIChannel[];
+  hasMore: boolean;
+  firstMessages?: APIMessage[];
+}
+
+export interface APIForumPostCreated {
+  thread: APIChannel;
+  message: APIMessage;
+}
+
+export interface APIThreadMember {
+  channelId: Snowflake;
+  userId: Snowflake;
+  joinedAt: Date;
+  user?: APIUser | null;
+}
+
+export interface APIMessageThreadSummary {
+  id: Snowflake;
+  name: string;
+  type: ChannelType;
+  messageCount: number;
+  archived: boolean;
+  locked: boolean;
+  lastActivityAt: Date;
 }
 
 export interface APIRelationship {
@@ -785,6 +989,8 @@ export interface APIMessageReactionRemoveAllEvent {
   spaceId?: Snowflake | null;
 }
 
+export type AttachmentNsfwStatus = "pending" | "review" | "removed";
+
 export interface APIAttachment {
   id: Snowflake;
   filename: string;
@@ -794,6 +1000,8 @@ export interface APIAttachment {
   width?: number | null;
   height?: number | null;
   spoiler?: boolean;
+  nsfw?: boolean;
+  nsfwStatus?: AttachmentNsfwStatus;
 }
 
 export interface APIMessage {
@@ -833,6 +1041,7 @@ export interface APIMessage {
   pinnedAt?: Date | null;
   pinnedBy?: Snowflake | null;
   pinnedByUser?: APIUser | null;
+  thread?: APIMessageThreadSummary | null;
 }
 
 export interface APISpaceMember {
@@ -1700,4 +1909,87 @@ export interface APIMinecraftLink {
   minecraftName: string;
   discordId: string | null;
   createdAt: Date | string;
+}
+
+export type ChildSafetyNcmecStatus = "pending" | "submitted" | "failed";
+
+export interface APIChildSafetyUser {
+  id: Snowflake;
+  username: string;
+  globalName?: string | null;
+  avatar?: string | null;
+  createdAt: Date;
+}
+
+export interface APIChildSafetyIncident {
+  id: Snowflake;
+  userId: Snowflake;
+  user: APIChildSafetyUser | null;
+  ipAddress: string;
+  uploadedAt: Date;
+  filename: string;
+  mimeType: string;
+  sha256: string;
+  route: string;
+  spaceId: Snowflake | null;
+  channelId: Snowflake | null;
+  postId: Snowflake | null;
+  detector: "arachnid" | "photodna";
+  isTest: boolean;
+  quarantined: boolean;
+  ncmecReportId: string | null;
+  ncmecStatus: ChildSafetyNcmecStatus;
+  ncmecAttempts: number;
+  ncmecSubmittedAt: Date | null;
+  lastError: string | null;
+  legalHold: boolean;
+  legalHoldReason: string | null;
+  purgedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface APIChildSafetySpaceReview {
+  space: {
+    id: Snowflake;
+    name: string;
+    icon?: string | null;
+    createdAt: Date;
+    lockedDown: boolean;
+  } | null;
+  owner: APIChildSafetyUser | null;
+  moderators: APIChildSafetyUser[];
+  inviteCreators: { user: APIChildSafetyUser; invites: number; uses: number }[];
+  recentUploaders: { user: APIChildSafetyUser; messages: number }[];
+  membersWithIncidents: { user: APIChildSafetyUser; incidents: number }[];
+}
+
+export interface APIChildSafetyIncidentDetail {
+  incident: APIChildSafetyIncident;
+  otherIncidentsFromUser: APIChildSafetyIncident[];
+  sameIpIncidents: APIChildSafetyIncident[];
+  spaceReview: APIChildSafetySpaceReview | null;
+}
+
+export type LinkSignalSubjectType = "space" | "user";
+
+export interface APILinkSignal {
+  subjectType: LinkSignalSubjectType;
+  subjectId: Snowflake;
+  space: {
+    id: Snowflake;
+    name: string;
+    icon?: string | null;
+    lockedDown: boolean;
+  } | null;
+  user: (APIChildSafetyUser & { disabled: boolean }) | null;
+  total: number;
+  bareLinkCount: number;
+  ratio: number;
+  authors: number | null;
+  topDomains: { domain: string; count: number }[];
+  flagged: boolean;
+  firstFlaggedAt: Date | null;
+  computedAt: Date;
+  reviewedAt: Date | null;
+  reviewedBy: APIChildSafetyUser | null;
 }

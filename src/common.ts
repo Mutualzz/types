@@ -4,7 +4,37 @@ export enum ChannelType {
   Category = 2,
   DM = 3,
   GroupDM = 4,
+  PublicThread = 5,
+  PrivateThread = 6,
+  Forum = 7,
 }
+
+export enum ForumSortOrder {
+  LatestActivity = 0,
+  CreationDate = 1,
+}
+
+export enum ForumLayout {
+  List = 0,
+  Gallery = 1,
+}
+
+export const FORUM_MAX_TAGS = 20;
+export const FORUM_POST_MAX_TAGS = 5;
+export const FORUM_POST_AUTO_ARCHIVE_MINUTES = 4320;
+
+export const THREAD_CHANNEL_TYPES: readonly ChannelType[] = [
+  ChannelType.PublicThread,
+  ChannelType.PrivateThread,
+];
+
+export const isThreadChannelType = (type: ChannelType | number) =>
+  type === ChannelType.PublicThread || type === ChannelType.PrivateThread;
+
+export const THREAD_AUTO_ARCHIVE_MINUTES = [60, 1440, 4320, 10080] as const;
+
+export type ThreadAutoArchiveMinutes =
+  (typeof THREAD_AUTO_ARCHIVE_MINUTES)[number];
 
 export enum ExpressionType {
   Emoji = 0,
@@ -89,6 +119,7 @@ export type ReportReason =
   | "impersonation"
   | "misinformation"
   | "copyright"
+  | "child_safety"
   | "other";
 
 export type ReportStatus = "pending" | "reviewed" | "dismissed" | "actioned";
@@ -121,6 +152,18 @@ export type StaffActionType =
   | "space.lockdown_lift"
   | "space.vanity_update"
   | "space.application_reject"
+  | "space.discovery_approve"
+  | "space.discovery_reject"
+  | "space.discovery_delist"
+  | "child_safety.purge"
+  | "child_safety.legal_hold"
+  | "child_safety.legal_hold_clear"
+  | "child_safety.retry"
+  | "child_safety.link_signal_review"
+  | "safety_review.clear"
+  | "safety_review.confirm"
+  | `nsfw.${"space" | "channel" | "post"}.${"mark" | "unmark"}`
+  | `content.remove_media.${"message" | "post"}`
   | `space.flag.${string}.${"grant" | "revoke"}`;
 
 export type AppealStatus = "pending" | "accepted" | "rejected";

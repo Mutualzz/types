@@ -55,8 +55,18 @@ export type NotificationType =
   | "space_flag_revoked"
   | "space_vanity_changed"
   | "space_partner_rejected"
+  | "space_discovery_approved"
+  | "space_discovery_rejected"
+  | "space_discovery_delisted"
+  | "space_discovery_application"
   | "theme_font_removed"
-  | "cosmetic_removed";
+  | "cosmetic_removed"
+  | "child_safety_alert"
+  | "safety_media_removed"
+  | "safety_media_review"
+  | "safety_media_cleared"
+  | "safety_post_marked_nsfw"
+  | "safety_staff_alert";
 
 export interface APINotification {
   id: string;

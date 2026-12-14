@@ -58,6 +58,24 @@ export class HttpException extends Error {
   }
 }
 
+const spaceWideImageRoute = (
+  folder: "banners" | "invite-backgrounds",
+  spaceId: Snowflake,
+  hash: string,
+  format: SpaceIconFormat,
+  size: Sizes | null,
+  animated: boolean,
+) => {
+  const params = new URLSearchParams();
+
+  if (format) params.set("format", format);
+  if (size) params.set("size", size.toString());
+  if (animated) params.set("animated", "true");
+
+  const query = params.toString();
+  return `/spaces/${spaceId}/${folder}/${hash}.${format}${query ? `?${query}` : ""}` as const;
+};
+
 export const CDNRoutes = {
   defaultUserAvatar(
     id: number | string,
@@ -107,6 +125,33 @@ export const CDNRoutes = {
 
     const query = params.toString();
     return `/spaces/${spaceId}/icons/${hash}.${format}${query ? `?${query}` : ""}` as const;
+  },
+
+  spaceBanner(
+    spaceId: Snowflake,
+    hash: string,
+    format: SpaceIconFormat = ImageFormat.WebP,
+    size: Sizes | null = 1024,
+    animated = false,
+  ) {
+    return spaceWideImageRoute("banners", spaceId, hash, format, size, animated);
+  },
+
+  spaceInviteBackground(
+    spaceId: Snowflake,
+    hash: string,
+    format: SpaceIconFormat = ImageFormat.WebP,
+    size: Sizes | null = null,
+    animated = false,
+  ) {
+    return spaceWideImageRoute(
+      "invite-backgrounds",
+      spaceId,
+      hash,
+      format,
+      size,
+      animated,
+    );
   },
 
   channelIcon(

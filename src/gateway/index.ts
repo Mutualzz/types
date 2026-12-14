@@ -25,6 +25,7 @@ import type {
 } from "../presence";
 import type { APICall } from "../call";
 import type { VoiceState } from "../voice";
+import type { Snowflake } from "../common";
 
 export const GatewayOpcodes = {
   Dispatch: 0,
@@ -131,6 +132,13 @@ export const GatewayDispatchEvents = {
   ChannelUpdateBulk: "CHANNEL_UPDATE_BULK",
   ChannelDeleteBulk: "CHANNEL_DELETE_BULK",
   ChannelDelete: "CHANNEL_DELETE",
+
+  // Threads
+  ThreadCreate: "THREAD_CREATE",
+  ThreadUpdate: "THREAD_UPDATE",
+  ThreadDelete: "THREAD_DELETE",
+  ThreadMembersUpdate: "THREAD_MEMBERS_UPDATE",
+  ForumUpdate: "FORUM_UPDATE",
 
   // Messages
   MessageAck: "MESSAGE_ACK",
@@ -358,6 +366,16 @@ export interface GatewayReadyPayload {
   reminders?: APIMessageReminder[];
   scheduledMessages?: APIScheduledMessage[];
   unreadNotificationCount?: number;
+  threads?: APIChannel[];
+}
+
+export interface GatewayThreadMembersUpdatePayload {
+  threadId: Snowflake;
+  spaceId: Snowflake;
+  parentId: Snowflake;
+  memberCount: number;
+  addedUserIds: Snowflake[];
+  removedUserIds: Snowflake[];
 }
 
 export interface GatewaySpaceMember extends APISpaceMember {
