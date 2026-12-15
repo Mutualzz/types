@@ -1305,10 +1305,15 @@ export interface ProfileImageCrop {
   height: number;
 }
 
+export const PROFILE_IMAGE_MAX_ZOOM = 4;
+
 export interface ProfileImageBlock extends ProfileBlockBase {
   type: "image";
   src: string;
   objectFit?: "cover" | "contain";
+  focusX?: number;
+  focusY?: number;
+  zoom?: number;
 }
 
 export interface ProfileMusicBlock extends ProfileBlockBase {
@@ -1320,6 +1325,7 @@ export interface ProfileMusicBlock extends ProfileBlockBase {
   trackUrl?: string | null;
   track?: APIProfileMusicSearchTrack | null;
   youtubeUrl?: string | null;
+  spotifyUrl?: string | null;
   audioHash?: string | null;
 }
 
@@ -1454,6 +1460,7 @@ export interface MobileProfileMusicBlock extends MobileProfileBlockBase {
   trackUrl?: string | null;
   track?: APIProfileMusicSearchTrack | null;
   youtubeUrl?: string | null;
+  spotifyUrl?: string | null;
   audioHash?: string | null;
 }
 
@@ -1558,9 +1565,30 @@ export interface APIProfileMusicSearchTrack {
   id: string;
   name: string;
   artists: string;
+  album?: string | null;
   image?: string | null;
   previewUrl?: string | null;
   trackUrl: string;
+}
+
+export interface APIProfileMusicSearchArtist {
+  source: "itunes";
+  id: string;
+  name: string;
+  genre?: string | null;
+}
+
+export interface APIProfileMusicSearchResult {
+  tracks: APIProfileMusicSearchTrack[];
+  artists: APIProfileMusicSearchArtist[];
+}
+
+export interface APIProfileLinkTitle {
+  title: string | null;
+}
+
+export interface APIProfileMusicArtistTracks {
+  tracks: APIProfileMusicSearchTrack[];
 }
 
 export interface APIProfileMusic {
