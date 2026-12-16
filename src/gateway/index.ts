@@ -173,6 +173,7 @@ export const GatewayDispatchEvents = {
   VoiceServerUpdate: "VOICE_SERVER_UPDATE",
   VoiceStateSync: "VOICE_STATE_SYNC",
   VoiceStateUpdate: "VOICE_STATE_UPDATE",
+  VoiceChannelEffectSend: "VOICE_CHANNEL_EFFECT_SEND",
 
   // Calls
   CallCreate: "CALL_CREATE",

@@ -188,6 +188,10 @@ export const CDNRoutes = {
     return `/roles/${roleId}/icons/${hash}.${format}${query ? `?${query}` : ""}` as const;
   },
 
+  sound(expressionId: Snowflake, hash: string) {
+    return `/expressions/${expressionId}/${hash}.mp3` as const;
+  },
+
   expression(
     authorId: Snowflake,
     hash: string,

@@ -17,6 +17,7 @@ export interface UserSettingsDbRow {
   favoriteEmojis?: string[];
   favoriteGifs?: string[];
   favoriteStickers?: string[];
+  favoriteSounds?: string[];
   pushEnabled?: boolean;
   pushDirectMessages?: boolean;
   pushMentions?: boolean;
@@ -78,6 +79,7 @@ export const SYNCED_COLUMN_KEYS = [
   "favoriteEmojis",
   "favoriteGifs",
   "favoriteStickers",
+  "favoriteSounds",
   "pushEnabled",
   "pushDirectMessages",
   "pushMentions",
@@ -105,6 +107,7 @@ export type DbSettingsUpdate = Partial<{
   favoriteEmojis: string[];
   favoriteGifs: string[];
   favoriteStickers: string[];
+  favoriteSounds: string[];
   pushEnabled: boolean;
   pushDirectMessages: boolean;
   pushMentions: boolean;
@@ -174,6 +177,7 @@ export function normalizeUserSettings(row: UserSettingsDbRow): APIUserSettings {
     favoriteEmojis: row.favoriteEmojis ?? [],
     favoriteGifs: row.favoriteGifs ?? [],
     favoriteStickers: row.favoriteStickers ?? [],
+    favoriteSounds: row.favoriteSounds ?? [],
     pushEnabled: row.pushEnabled ?? true,
     pushDirectMessages: row.pushDirectMessages ?? true,
     pushMentions: row.pushMentions ?? true,

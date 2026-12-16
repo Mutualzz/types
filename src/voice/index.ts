@@ -55,3 +55,19 @@ export const VoiceDispatchEvents = {
 
 export type VoiceDispatchEvent =
   (typeof VoiceDispatchEvents)[keyof typeof VoiceDispatchEvents];
+
+export interface VoiceChannelEffectSound {
+  id: Snowflake;
+  name: string;
+  assetHash: string;
+  volume: number;
+  emojiId?: Snowflake | null;
+  emojiName?: string | null;
+}
+
+export interface VoiceChannelEffectSendPayload {
+  channelId: Snowflake;
+  spaceId?: Snowflake | null;
+  userId: Snowflake;
+  sound: VoiceChannelEffectSound;
+}

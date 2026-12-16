@@ -39,6 +39,7 @@ export type ThreadAutoArchiveMinutes =
 export enum ExpressionType {
   Emoji = 0,
   Sticker = 1,
+  Sound = 2,
 }
 
 export enum ReadStateType {

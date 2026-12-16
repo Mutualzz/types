@@ -82,6 +82,7 @@ export type APIUserSettings = {
   favoriteEmojis: string[];
   favoriteGifs: string[];
   favoriteStickers: string[];
+  favoriteSounds: string[];
 
   pushEnabled: boolean;
   pushDirectMessages: boolean;
@@ -820,6 +821,12 @@ export interface APIExpression {
   spaceId?: Snowflake | null;
   animated: boolean;
   flags: bigint;
+  description?: string | null;
+  tags?: string | null;
+  volume?: number | null;
+  emojiId?: Snowflake | null;
+  emojiName?: string | null;
+  durationMs?: number | null;
   createdAt: Date;
 }
 
@@ -951,6 +958,15 @@ export interface APIMessageMention {
 export type APIMessageReactionEmoji =
   | { type: "unicode"; value: string }
   | { type: "expression"; expression: APIExpression };
+
+export type APITopEmoji =
+  | { type: "unicode"; value: string }
+  | { type: "expression"; id: string };
+
+export interface APITopExpressions {
+  emojis: APITopEmoji[];
+  stickers: string[];
+}
 
 export interface APIMessageReaction {
   emoji: APIMessageReactionEmoji;
@@ -1449,6 +1465,9 @@ export interface MobileProfileImageBlock extends MobileProfileBlockBase {
   src: string;
   objectFit?: "cover" | "contain";
   crop?: ProfileImageCrop | null;
+  focusX?: number;
+  focusY?: number;
+  zoom?: number;
 }
 
 export interface MobileProfileMusicBlock extends MobileProfileBlockBase {
@@ -1472,6 +1491,8 @@ export interface MobileProfileLinksBlock extends MobileProfileBlockBase {
 export interface MobileProfileActivityBlock extends MobileProfileBlockBase {
   type: "activity";
   showCustomStatus?: boolean;
+  showPlaying?: boolean;
+  showListening?: boolean;
 }
 
 export interface MobileProfileRolesBlock extends MobileProfileBlockBase {
