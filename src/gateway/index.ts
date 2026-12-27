@@ -18,6 +18,7 @@ import type {
   APIScheduledMessage,
   APISpaceNotificationSettings,
 } from "../notifications";
+import type { APISpaceChannelFollows } from "../channelFollows";
 import type {
   CustomStatusSchedule,
   PresencePayload,
@@ -145,6 +146,7 @@ export const GatewayDispatchEvents = {
   MessageAckBulk: "MESSAGE_ACK_BULK",
   ReadStateUpdate: "READ_STATE_UPDATE",
   SpaceNotificationSettingsUpdate: "SPACE_NOTIFICATION_SETTINGS_UPDATE",
+  SpaceChannelFollowsUpdate: "SPACE_CHANNEL_FOLLOWS_UPDATE",
   MessageCreate: "MESSAGE_CREATE",
   MessageUpdate: "MESSAGE_UPDATE",
   MessageDelete: "MESSAGE_DELETE",
@@ -158,6 +160,13 @@ export const GatewayDispatchEvents = {
   InviteCreate: "INVITE_CREATE",
   InviteUpdate: "INVITE_UPDATE",
   InviteDelete: "INVITE_DELETE",
+
+  // Space events
+  SpaceEventCreate: "SPACE_EVENT_CREATE",
+  SpaceEventUpdate: "SPACE_EVENT_UPDATE",
+  SpaceEventDelete: "SPACE_EVENT_DELETE",
+  SpaceEventUserAdd: "SPACE_EVENT_USER_ADD",
+  SpaceEventUserRemove: "SPACE_EVENT_USER_REMOVE",
 
   // Roles
   RoleCreate: "ROLE_CREATE",
@@ -209,6 +218,7 @@ export const GatewayDispatchEvents = {
   BridgeInventoryEdits: "BRIDGE_INVENTORY_EDITS",
   BridgeSetupAck: "BRIDGE_SETUP_ACK",
   BridgeServersUpdate: "BRIDGE_SERVERS_UPDATE",
+  BridgeAck: "BRIDGE_ACK",
   BridgeServerRemoveAck: "BRIDGE_SERVER_REMOVE_ACK",
   BridgeServerSettingsAck: "BRIDGE_SERVER_SETTINGS_ACK",
 
@@ -355,6 +365,7 @@ export interface GatewayReadyPayload {
   expressions: APIExpression[];
   readStates: APIReadState[];
   spaceNotificationSettings?: APISpaceNotificationSettings[];
+  spaceChannelFollows?: APISpaceChannelFollows[];
   mergedPresences: Record<string, PresencePayload>;
   profile: APIUserProfile | null;
   presenceSchedule: PresenceSchedule | null;

@@ -59,7 +59,12 @@ export class HttpException extends Error {
 }
 
 const spaceWideImageRoute = (
-  folder: "banners" | "invite-backgrounds",
+  folder:
+    | "banners"
+    | "invite-backgrounds"
+    | "guide-banners"
+    | "guide-resources"
+    | "event-covers",
   spaceId: Snowflake,
   hash: string,
   format: SpaceIconFormat,
@@ -134,7 +139,14 @@ export const CDNRoutes = {
     size: Sizes | null = 1024,
     animated = false,
   ) {
-    return spaceWideImageRoute("banners", spaceId, hash, format, size, animated);
+    return spaceWideImageRoute(
+      "banners",
+      spaceId,
+      hash,
+      format,
+      size,
+      animated,
+    );
   },
 
   spaceInviteBackground(
@@ -146,6 +158,57 @@ export const CDNRoutes = {
   ) {
     return spaceWideImageRoute(
       "invite-backgrounds",
+      spaceId,
+      hash,
+      format,
+      size,
+      animated,
+    );
+  },
+
+  spaceGuideBanner(
+    spaceId: Snowflake,
+    hash: string,
+    format: SpaceIconFormat = ImageFormat.WebP,
+    size: Sizes | null = null,
+    animated = false,
+  ) {
+    return spaceWideImageRoute(
+      "guide-banners",
+      spaceId,
+      hash,
+      format,
+      size,
+      animated,
+    );
+  },
+
+  spaceGuideResource(
+    spaceId: Snowflake,
+    hash: string,
+    format: SpaceIconFormat = ImageFormat.WebP,
+    size: Sizes | null = null,
+    animated = false,
+  ) {
+    return spaceWideImageRoute(
+      "guide-resources",
+      spaceId,
+      hash,
+      format,
+      size,
+      animated,
+    );
+  },
+
+  spaceEventCover(
+    spaceId: Snowflake,
+    hash: string,
+    format: SpaceIconFormat = ImageFormat.WebP,
+    size: Sizes | null = null,
+    animated = false,
+  ) {
+    return spaceWideImageRoute(
+      "event-covers",
       spaceId,
       hash,
       format,

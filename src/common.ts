@@ -55,6 +55,8 @@ export enum MessageType {
   CallMissed = 3,
   CallEnded = 4,
   ChannelPinned = 5,
+  MemberJoin = 6,
+  AutoModAlert = 7,
   Unhandled = 255,
 }
 
@@ -71,7 +73,7 @@ export enum RelationshipType {
 }
 
 export type MentionType = "user" | "role" | "everyone" | "here";
-export type EmbedType = "rich" | "gifv" | "post";
+export type EmbedType = "rich" | "gifv" | "post" | "automod";
 
 export type ThemeType = "light" | "dark";
 export type ThemeStyle = "normal" | "gradient";
@@ -166,6 +168,60 @@ export type StaffActionType =
   | `nsfw.${"space" | "channel" | "post"}.${"mark" | "unmark"}`
   | `content.remove_media.${"message" | "post"}`
   | `space.flag.${string}.${"grant" | "revoke"}`;
+
+export const spaceAuditLogActions = [
+  "space.update",
+  "channel.create",
+  "channel.update",
+  "channel.delete",
+  "channel.overwrite_update",
+  "channel.overwrite_delete",
+  "thread.update",
+  "role.create",
+  "role.update",
+  "role.delete",
+  "member.role_add",
+  "member.role_remove",
+  "member.kick",
+  "member.ban",
+  "member.unban",
+  "member.voice_update",
+  "member.timeout",
+  "member.timeout_remove",
+  "invite.create",
+  "invite.update",
+  "invite.delete",
+  "expression.create",
+  "expression.update",
+  "expression.delete",
+  "message.delete",
+  "message.pin",
+  "message.unpin",
+  "theme.create",
+  "theme.update",
+  "theme.delete",
+  "bridge.create",
+  "bridge.update",
+  "bridge.delete",
+  "bridge.token_rotate",
+  "bridge.player_kick",
+  "bridge.player_ban",
+  "bridge.player_unban",
+  "onboarding.update",
+  "guide.update",
+  "rules.update",
+  "event.create",
+  "event.update",
+  "event.delete",
+  "automod.rule_create",
+  "automod.rule_update",
+  "automod.rule_delete",
+  "automod.block_message",
+  "automod.alert",
+  "automod.timeout",
+] as const;
+
+export type SpaceAuditLogAction = (typeof spaceAuditLogActions)[number];
 
 export type AppealStatus = "pending" | "accepted" | "rejected";
 

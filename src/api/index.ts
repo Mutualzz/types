@@ -1,3 +1,4 @@
+import type { APIAutoModAlert } from "../automod";
 import type { NotificationLevel } from "../notifications";
 import {
   type AppealStatus,
@@ -15,6 +16,7 @@ import {
   type ReportStatus,
   type ReportTargetType,
   type Snowflake,
+  type SpaceAuditLogAction,
   type StaffActionType,
   type SupportTicketCategory,
   type SupportTicketStatus,
@@ -90,11 +92,13 @@ export type APIUserSettings = {
 
   shareActivity: boolean;
   shareRecentActivity: boolean;
+  shareSpaceInsights: boolean;
 
   nsfwEnabled: boolean;
 
   lastSeenChangelogId?: Snowflake | null;
   onboardingStep?: OnboardingStep | null;
+  showTour?: boolean;
 
   whoCanDm: DmPrivacy;
   profileVisibility: ProfileVisibility;
@@ -218,6 +222,7 @@ export type APISpacePartial = Pick<
 
 export interface APIMessageEmbed {
   nsfw?: boolean;
+  original?: APIAttachmentOriginal;
   title?: string | null;
   description?: string;
   url?: string;
@@ -261,6 +266,7 @@ export interface APIMessageEmbed {
     hashtags?: APIHashtag[];
     createdAt: Date;
   } | null;
+  automod?: APIAutoModAlert | null;
 }
 
 export interface APICodedLink {
@@ -445,6 +451,38 @@ export interface APIStaffAction {
     globalName?: string | null;
     avatar?: string | null;
   } | null;
+}
+
+export type SpaceAuditLogValue =
+  | string
+  | number
+  | boolean
+  | null
+  | SpaceAuditLogValue[]
+  | { [key: string]: SpaceAuditLogValue };
+
+export interface APISpaceAuditLogChange {
+  key: string;
+  old?: SpaceAuditLogValue;
+  new?: SpaceAuditLogValue;
+}
+
+export interface APISpaceAuditLogEntry {
+  id: Snowflake;
+  spaceId: Snowflake;
+  actorId: Snowflake | null;
+  action: SpaceAuditLogAction;
+  targetId: string | null;
+  changes: APISpaceAuditLogChange[];
+  metadata: Record<string, SpaceAuditLogValue>;
+  reason: string | null;
+  createdAt: Date;
+}
+
+export interface APISpaceAuditLogPage {
+  entries: APISpaceAuditLogEntry[];
+  users: APIUser[];
+  hasMore: boolean;
 }
 
 export interface APIStaffSession {
@@ -731,6 +769,7 @@ export interface APISpace {
   banner?: string | null;
   bannerColor?: string | null;
   inviteBackground?: string | null;
+  guideBanner?: string | null;
   locale?: string | null;
   traits?: APISpaceTrait[] | null;
   links?: APISpaceLink[] | null;
@@ -740,6 +779,12 @@ export interface APISpace {
   theme?: APITheme | null;
   vanityCode?: string | null;
   vanityChannelId?: Snowflake | null;
+  systemChannelId?: Snowflake | null;
+  rulesChannelId?: Snowflake | null;
+  rulesScreeningEnabled?: boolean;
+  systemChannelFlags?: number;
+  verificationLevel?: number;
+  defaultNotificationLevel?: NotificationLevel;
   members?: APISpaceMember[] | null;
   channels?: APIChannel[] | null;
   roles?: APIRole[] | null;
@@ -870,6 +915,8 @@ export interface APIChannel {
   updatedAt: Date;
 
   icon?: string | null;
+  iconEmojiId?: Snowflake | null;
+  iconEmojiName?: string | null;
 }
 
 export interface APIThreadMetadata {
@@ -1007,6 +1054,13 @@ export interface APIMessageReactionRemoveAllEvent {
 
 export type AttachmentNsfwStatus = "pending" | "review" | "removed";
 
+export interface APIAttachmentOriginal {
+  filename: string;
+  size: number;
+  contentType: string;
+  url: string;
+}
+
 export interface APIAttachment {
   id: Snowflake;
   filename: string;
@@ -1018,6 +1072,8 @@ export interface APIAttachment {
   spoiler?: boolean;
   nsfw?: boolean;
   nsfwStatus?: AttachmentNsfwStatus;
+  animated?: boolean;
+  original?: APIAttachmentOriginal;
 }
 
 export interface APIMessage {
@@ -1078,6 +1134,7 @@ export interface APISpaceMember {
   typingEmojiAnimation?: TypingEmojiAnimation | null;
   typingText?: string | null;
   equippedCosmetics?: APIEquippedCosmetics | null;
+  timeoutUntil?: Date | null;
 
   roles?: APIMemberRole[];
 
@@ -1251,6 +1308,7 @@ export interface ProfileBlockBase {
   backgroundColor?: string | null;
   locked?: boolean;
   hidden?: boolean;
+  hiddenOnDesktop?: boolean;
   visibility?: ProfileVisibility;
   groupId?: string;
   rotation?: number;
@@ -1291,6 +1349,7 @@ export interface ProfileBlockAppearance {
   borderWidth?: number;
   borderStyle?: ProfileBlockBorderStyle;
   borderColor?: string | null;
+  hideOutline?: boolean;
   shadow?: ProfileBlockShadow | null;
   shadowColor?: string | null;
   opacity?: number;
@@ -1437,6 +1496,40 @@ export type APIProfileBlock =
   | ProfileEmbedBlock;
 
 export type ProfileBlockSize = "s" | "m" | "l";
+
+const PROFILE_BLOCK_ALL_MOBILE_SIZES = ["s", "m", "l"] as const;
+
+export const PROFILE_BLOCK_MOBILE_SIZES: Record<
+  ProfileBlockType,
+  readonly ProfileBlockSize[]
+> = {
+  header: ["m", "l"],
+  text: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  image: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  music: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  links: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  activity: ["s", "m"],
+  roles: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  connections: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  mutual: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  divider: ["m", "l"],
+  quote: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  draw: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  sticker: PROFILE_BLOCK_ALL_MOBILE_SIZES,
+  countdown: ["s", "m"],
+  gallery: ["m", "l"],
+  nowPlaying: ["m", "l"],
+  embed: ["m", "l"],
+};
+
+export const PROFILE_MOBILE_LAYOUT_MAX_ENTRIES = 100;
+
+export interface APIProfileMobileLayoutEntry {
+  id: string;
+  size: ProfileBlockSize;
+  order: number;
+  hidden?: boolean;
+}
 
 export interface MobileProfileBlockBase {
   id: string;
@@ -1896,7 +1989,7 @@ export interface APIUserProfile {
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks: APIProfileBlock[];
-  mobileBlocks: APIMobileProfileBlock[];
+  mobileLayout?: APIProfileMobileLayoutEntry[];
   updatedAt: Date;
 }
 
@@ -1926,7 +2019,7 @@ export interface APISpaceMemberProfile {
   badgeSettings?: APIBadgeSettings | null;
   profileMusic?: APIProfileMusic | null;
   blocks?: APIProfileBlock[] | null;
-  mobileBlocks?: APIMobileProfileBlock[] | null;
+  mobileLayout?: APIProfileMobileLayoutEntry[] | null;
   updatedAt: Date;
 }
 

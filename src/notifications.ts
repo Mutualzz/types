@@ -66,7 +66,8 @@ export type NotificationType =
   | "safety_media_review"
   | "safety_media_cleared"
   | "safety_post_marked_nsfw"
-  | "safety_staff_alert";
+  | "safety_staff_alert"
+  | "space_event_started";
 
 export interface APINotification {
   id: string;
@@ -81,7 +82,7 @@ export interface APINotification {
 
 export interface APISpaceNotificationSettings {
   spaceId: string;
-  level: NotificationLevel;
+  level: NotificationLevel | null;
   mutedUntil: Date | string | null;
   suppressEveryone: boolean;
   suppressRoles: boolean;
@@ -112,6 +113,7 @@ export function isNotificationMuteActive(
 
 export function resolveEffectiveNotificationLevel(input: {
   spaceLevel?: NotificationLevel | null;
+  spaceDefaultLevel?: NotificationLevel | null;
   spaceMutedUntil?: Date | string | null;
   channelLevel?: NotificationLevel | null;
   channelMutedUntil?: Date | string | null;
@@ -126,7 +128,9 @@ export function resolveEffectiveNotificationLevel(input: {
   if (isNotificationMuteActive(input.spaceMutedUntil, now)) {
     return NotificationLevel.Nothing;
   }
-  return input.spaceLevel ?? DEFAULT_NOTIFICATION_LEVEL;
+  return (
+    input.spaceLevel ?? input.spaceDefaultLevel ?? DEFAULT_NOTIFICATION_LEVEL
+  );
 }
 
 export function shouldDeliverMessageNotification(

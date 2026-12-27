@@ -23,9 +23,11 @@ export interface UserSettingsDbRow {
   pushMentions?: boolean;
   shareActivity?: boolean;
   shareRecentActivity?: boolean;
+  shareSpaceInsights?: boolean;
   nsfwEnabled?: boolean;
   lastSeenChangelogId?: string | bigint | null;
   onboardingStep?: OnboardingStep | null;
+  showTour?: boolean;
   whoCanDm?: DmPrivacy | null;
   profileVisibility?: ProfileVisibility | null;
   extendedSettings?:
@@ -63,6 +65,7 @@ export const CLIENT_PREFERENCE_KEYS = [
   "defaultMemberListVisible",
   "showRoleColorsInMessages",
   "showRoleIcons",
+  "profileEditorTourSeen",
 ] as const satisfies readonly (keyof ClientPreferences)[];
 
 export type ClientPreferenceKey = (typeof CLIENT_PREFERENCE_KEYS)[number];
@@ -86,7 +89,9 @@ export const SYNCED_COLUMN_KEYS = [
   "shareActivity",
   "nsfwEnabled",
   "shareRecentActivity",
+  "shareSpaceInsights",
   "lastSeenChangelogId",
+  "showTour",
   ...PRIVACY_SETTING_KEYS,
 ] as const;
 
@@ -114,7 +119,9 @@ export type DbSettingsUpdate = Partial<{
   shareActivity: boolean;
   nsfwEnabled: boolean;
   shareRecentActivity: boolean;
+  shareSpaceInsights: boolean;
   lastSeenChangelogId: bigint | null;
+  showTour: boolean;
   whoCanDm: DmPrivacy;
   profileVisibility: ProfileVisibility;
   extendedSettings: ClientPreferences;
@@ -183,11 +190,13 @@ export function normalizeUserSettings(row: UserSettingsDbRow): APIUserSettings {
     pushMentions: row.pushMentions ?? true,
     shareActivity: row.shareActivity ?? true,
     shareRecentActivity: row.shareRecentActivity ?? true,
+    shareSpaceInsights: row.shareSpaceInsights ?? true,
     nsfwEnabled: row.nsfwEnabled ?? false,
     lastSeenChangelogId: row.lastSeenChangelogId
       ? String(row.lastSeenChangelogId)
       : null,
     onboardingStep: row.onboardingStep ?? null,
+    showTour: row.showTour ?? false,
     whoCanDm: readPrivacyValue(row, "whoCanDm", "everyone"),
     profileVisibility: readPrivacyValue(row, "profileVisibility", "everyone"),
     ...preferences,
