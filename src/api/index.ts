@@ -1,4 +1,5 @@
 import type { APIAutoModAlert } from "../automod";
+import type { APIMessageInteraction } from "../commands";
 import type { NotificationLevel } from "../notifications";
 import {
   type AppealStatus,
@@ -31,6 +32,7 @@ import type {
   OnboardingStep,
   ProfileVisibility,
 } from "../userPreferences";
+import type { APIComponentRow } from "../components";
 
 // Theme types (we shouldn't export these individually, since we already do it in ui-core)
 type LinearGradient = `linear-gradient(${string})`;
@@ -158,6 +160,24 @@ export interface APIApplication extends APIPublicApplication {
   description?: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface APIApplicationBot {
+  applicationId: Snowflake;
+  flags: string;
+  defaultPermissions: string;
+  spaceLimit: number;
+}
+
+export interface APIApplicationBotWithToken extends APIApplicationBot {
+  token: string;
+}
+
+export interface APIApplicationInstall {
+  application: APIPublicApplication;
+  bot: APIUser;
+  flags: string;
+  defaultPermissions: string;
 }
 
 export interface APIUploadQuota {
@@ -810,6 +830,7 @@ export interface APIRole {
   hoist: boolean;
   flags: bigint;
   mentionable: boolean;
+  botUserId?: Snowflake | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -1114,6 +1135,8 @@ export interface APIMessage {
   pinnedBy?: Snowflake | null;
   pinnedByUser?: APIUser | null;
   thread?: APIMessageThreadSummary | null;
+  interaction?: APIMessageInteraction | null;
+  components?: APIComponentRow[];
 }
 
 export interface APISpaceMember {

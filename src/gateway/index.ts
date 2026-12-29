@@ -14,7 +14,6 @@ import type {
 } from "../api";
 import type {
   APIMessageReminder,
-  APINotification,
   APIScheduledMessage,
   APISpaceNotificationSettings,
 } from "../notifications";
@@ -110,10 +109,18 @@ export const GatewayDispatchEvents = {
   CosmeticUpdate: "COSMETIC_UPDATE",
   CosmeticDelete: "COSMETIC_DELETE",
 
+  ApplicationBotUpdate: "APPLICATION_BOT_UPDATE",
+  InteractionCreate: "INTERACTION_CREATE",
+  InteractionDeferred: "INTERACTION_DEFERRED",
+  InteractionSuccess: "INTERACTION_SUCCESS",
+  InteractionModalCreate: "INTERACTION_MODAL_CREATE",
+  InteractionAutocomplete: "INTERACTION_AUTOCOMPLETE",
+
   // Spaces
   SpaceCreate: "SPACE_CREATE",
   SpaceDelete: "SPACE_DELETE",
   SpaceUpdate: "SPACE_UPDATE",
+  SpaceCommandsUpdate: "SPACE_COMMANDS_UPDATE",
 
   // Members
   SpaceMemberAdd: "SPACE_MEMBER_ADD",
@@ -379,6 +386,13 @@ export interface GatewayReadyPayload {
   scheduledMessages?: APIScheduledMessage[];
   unreadNotificationCount?: number;
   threads?: APIChannel[];
+}
+
+export interface GatewayBotReadyPayload {
+  sessionId: string;
+  user: APIPrivateUser;
+  applicationId: Snowflake;
+  spaces: APISpace[];
 }
 
 export interface GatewayThreadMembersUpdatePayload {

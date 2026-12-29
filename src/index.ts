@@ -18,3 +18,5 @@ export * from "./automod";
 export * from "./spaceInsights";
 export * from "./safetyReview";
 export * from "./profileLayout";
+export * from "./commands";
+export * from "./components";

@@ -188,6 +188,8 @@ export const spaceAuditLogActions = [
   "member.voice_update",
   "member.timeout",
   "member.timeout_remove",
+  "bot.add",
+  "bot.permissions_update",
   "invite.create",
   "invite.update",
   "invite.delete",
