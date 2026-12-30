@@ -1,5 +1,9 @@
 import type { APIAutoModAlert } from "../automod";
-import type { APIMessageInteraction } from "../commands";
+import type {
+  APIMessageInteraction,
+  ApplicationIntegrationType,
+  AuthorizingIntegrationOwners,
+} from "../commands";
 import type { NotificationLevel } from "../notifications";
 import {
   type AppealStatus,
@@ -166,7 +170,9 @@ export interface APIApplicationBot {
   applicationId: Snowflake;
   flags: string;
   defaultPermissions: string;
+  integrationTypes: ApplicationIntegrationType[];
   spaceLimit: number;
+  userLimit: number;
 }
 
 export interface APIApplicationBotWithToken extends APIApplicationBot {
@@ -178,6 +184,13 @@ export interface APIApplicationInstall {
   bot: APIUser;
   flags: string;
   defaultPermissions: string;
+  integrationTypes: ApplicationIntegrationType[];
+}
+
+export interface APIUserApp {
+  application: APIPublicApplication;
+  bot: APIUser;
+  createdAt: Date;
 }
 
 export interface APIUploadQuota {
@@ -1136,6 +1149,7 @@ export interface APIMessage {
   pinnedByUser?: APIUser | null;
   thread?: APIMessageThreadSummary | null;
   interaction?: APIMessageInteraction | null;
+  authorizingIntegrationOwners?: AuthorizingIntegrationOwners | null;
   components?: APIComponentRow[];
 }
 

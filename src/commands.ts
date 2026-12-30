@@ -46,6 +46,27 @@ export interface LocalizableText {
   descriptionLocalized?: string;
 }
 
+export enum ApplicationIntegrationType {
+  SpaceInstall = 0,
+  UserInstall = 1,
+}
+
+export enum InteractionContextType {
+  Space = 0,
+  PrivateChannel = 2,
+}
+
+export type AuthorizingIntegrationOwners = Partial<
+  Record<ApplicationIntegrationType, Snowflake>
+>;
+
+export const getInstallingUserId = (
+  owners: AuthorizingIntegrationOwners | null | undefined,
+): Snowflake | null =>
+  owners && !owners[ApplicationIntegrationType.SpaceInstall]
+    ? (owners[ApplicationIntegrationType.UserInstall] ?? null)
+    : null;
+
 export enum ApplicationCommandType {
   Slash = 0,
   User = 1,
@@ -54,6 +75,7 @@ export enum ApplicationCommandType {
 
 export const MAX_COMMAND_PERMISSIONS = 100;
 export const MAX_COMMAND_COOLDOWN_SECONDS = 24 * 60 * 60;
+export const MAX_USER_APP_FOLLOW_UPS = 5;
 export const COMMAND_COOLDOWN_ERROR_PATH = "commandCooldown";
 
 export enum CommandPermissionType {
@@ -209,6 +231,8 @@ export interface APIApplicationCommand extends LocalizableText {
   nsfw: boolean;
   confirm: boolean;
   cooldown: number;
+  integrationTypes: ApplicationIntegrationType[] | null;
+  contexts: InteractionContextType[] | null;
 }
 
 export interface APIChannelCommands {
@@ -270,9 +294,11 @@ interface InteractionBase {
   id: Snowflake;
   applicationId: Snowflake;
   token: string;
-  spaceId: Snowflake;
+  spaceId: Snowflake | null;
   channelId: Snowflake;
   user: APIUser;
+  context: InteractionContextType;
+  authorizingIntegrationOwners: AuthorizingIntegrationOwners;
 }
 
 interface CommandInteractionDataBase {
@@ -383,6 +409,10 @@ export interface GatewayInteractionSuccessPayload {
 
 export interface GatewaySpaceCommandsUpdatePayload {
   spaceId: Snowflake;
+  applicationId: Snowflake;
+}
+
+export interface GatewayUserCommandsUpdatePayload {
   applicationId: Snowflake;
 }
 

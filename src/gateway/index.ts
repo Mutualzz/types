@@ -110,6 +110,7 @@ export const GatewayDispatchEvents = {
   CosmeticDelete: "COSMETIC_DELETE",
 
   ApplicationBotUpdate: "APPLICATION_BOT_UPDATE",
+  UserCommandsUpdate: "USER_COMMANDS_UPDATE",
   InteractionCreate: "INTERACTION_CREATE",
   InteractionDeferred: "INTERACTION_DEFERRED",
   InteractionSuccess: "INTERACTION_SUCCESS",
